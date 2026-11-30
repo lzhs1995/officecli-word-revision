@@ -15,7 +15,24 @@ from word_runtime import word_lock
 
 
 def sha256(path):
-    return hashlib.sha256(Path(path).read_bytes()).hexdigest()
+    digest = hashlib.sha256()
+    with Path(path).open('rb') as stream:
+        for chunk in iter(lambda: stream.read(1024 * 1024), b''):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
+_LOADED_SERVICE_SHA256 = sha256(__file__)
+
+
+def _prepared_code_binding():
+    """The imported lock must be the same runtime that the manifest pins."""
+    import word_runtime
+    from word_prepared_export import require
+    require(sha256(__file__) == _LOADED_SERVICE_SHA256, 'service changed since import')
+    require(word_lock is word_runtime.word_lock and
+            Path(word_runtime.__file__).resolve() == Path(__file__).resolve().with_name('word_runtime.py'),
+            'loaded Word lock is not the pinned runtime')
 
 
 def apple_string(value):
@@ -63,6 +80,51 @@ class ExportSession:
                            runtime_sha256=sha256(Path(__file__).with_name('word_runtime.py')))
         s = self.source.stat()
         self.source_identity = (s.st_dev, s.st_ino, s.st_size, s.st_mtime_ns)
+
+    def prepare_only(self):
+        """Freeze this private copy for later use, without Word or a resource ticket.
+
+        The returned manifest SHA must be supplied when adopting the same run.
+        The caller remains responsible for its native resource admission.
+        """
+        from word_prepared_export import absent, require, seal
+        _prepared_code_binding()
+        require(not self.claimed and not self.events, 'fresh session required for prepare-only')
+        absent(self.output)
+        # Canonicalize aliases before persisting identity (for example /var on
+        # macOS); the adopted entry subsequently rejects redirected ancestors.
+        for key in ('output', 'evidence', 'staging', 'owned', 'temporary', 'frozen_pdf', 'claim'):
+            setattr(self, key, getattr(self, key).resolve())
+        self.result.update(pdfPath=str(self.output), evidence_dir=str(self.evidence),
+                           staging_dir=str(self.staging), owned_document=str(self.owned))
+        try:
+            self.prepare()
+            return seal(self, __file__)
+        except Exception as error:
+            # An incomplete preparation is evidence, not a disposable retry.
+            # Expose all private paths even if a failure prevented manifest seal.
+            from word_prepared_export import exclusive_json
+            details = dict(error=str(error), run_id=self.run_id, evidence_dir=str(self.evidence),
+                           claim=str(self.claim), staging_dir=str(self.staging), native_calls=0)
+            try:
+                exclusive_json(self.evidence / 'prepare-error.json', details)
+            except Exception as recording_error:
+                details['recording_error'] = str(recording_error)
+            raise StageError('PREPARE', json.dumps(details, ensure_ascii=False)) from error
+
+    @classmethod
+    def from_prepared(cls, manifest, *, manifest_sha256, runner=subprocess.run,
+                      worker_id=None, worker_registry=None):
+        """Restore one prepared session; does not acquire a lock or start Word."""
+        from word_prepared_export import restore
+        _prepared_code_binding()
+        return restore(cls, manifest, manifest_sha256, __file__, runner, worker_id, worker_registry)
+
+    def _prepared_before_native(self):
+        if getattr(self, '_prepared_manifest', None) is not None:
+            _prepared_code_binding()
+            from word_prepared_export import before_native
+            before_native(self, __file__)
 
     def record(self, stage, status, **values):
         event = dict(stage=stage, status=status, at=time.time(), **values)
@@ -152,6 +214,7 @@ class ExportSession:
         wait_start = time.monotonic()
         with word_lock('word-pdf:' + self.run_id):
             acquired = time.monotonic()
+            self._prepared_before_native()
             self.result['os_lock_wait_seconds'] = acquired - wait_start
             self.record('NATIVE_LOCK', 'ACQUIRED')
             attempted_open = False
@@ -220,6 +283,7 @@ class ExportSession:
         wait_start = time.monotonic()
         with word_lock('word-pdf:' + self.run_id):
             acquired = time.monotonic()
+            self._prepared_before_native()
             self.result['os_lock_wait_seconds'] = acquired - wait_start
             self.record('NATIVE_LOCK', 'ACQUIRED')
             try:
@@ -255,7 +319,14 @@ class ExportSession:
         (self.evidence / 'native-closed.json').write_text(json.dumps(self.result, ensure_ascii=False, indent=2))
         return dict(self.result)
 
-    def export(self, *, on_native_closed=None, native_only=False):
+    def export(self, *, on_native_closed=None, native_only=False, native_executor=None):
+        prepared = getattr(self, '_prepared_manifest', None) is not None
+        if prepared:
+            _prepared_code_binding()
+            from word_prepared_export import begin
+            # Outside the result-writing block: a losing/duplicate caller must
+            # not overwrite evidence belonging to the winner or the original run.
+            begin(self, __file__)
         if self.output.exists():
             self.result.update(code='OUTPUT_EXISTS', error='Existing PDF preserved; choose a new path')
             return self.finish()
@@ -264,8 +335,12 @@ class ExportSession:
                 self.result.update(code='PDF_VALIDATOR_MISSING', error=command)
                 return self.finish()
         try:
-            self.prepare()
-            native = self.native_phase()
+            if not prepared:
+                self.prepare()
+            # A trusted worker can surround the native phase with its original
+            # focus lock and observations. Preparation/adoption stays outside
+            # that wrapper; the service's native lock and validation still run.
+            native = self.native_phase() if native_executor is None else native_executor(self)
             # A caller may reconcile its external logical ticket here. This service
             # never claims that releasing the OS lock has released that reservation.
             if on_native_closed is not None:
@@ -286,21 +361,53 @@ class ExportSession:
         finally:
             # Keep claims for unresolved native operations; never unlink another run's claim.
             if self.claimed and self.result.get('cleanup') != 'PENDING' and not native_only:
-                if json.loads(self.claim.read_text()).get('run_id') == self.run_id:
+                if prepared:
+                    # A failed/unknown adopted attempt remains single-use and
+                    # retains its staging/claim for reconciliation by its owner.
+                    if self.result.get('success'):
+                        from word_prepared_export import release_claim
+                        release_claim(self)
+                elif json.loads(self.claim.read_text()).get('run_id') == self.run_id:
                     self.claim.unlink()
         return self.finish()
 
     def finish(self):
-        self.result['input_unchanged'] = sha256(self.source) == self.result['input_sha256']
+        prepared = getattr(self, '_prepared_manifest', None) is not None
+        try:
+            self.result['input_unchanged'] = sha256(self.source) == self.result['input_sha256']
+        except OSError:
+            if not prepared:
+                raise
+            self.result['input_unchanged'] = False
         if not self.result['input_unchanged']:
             self.result.update(success=False, code='SOURCE_CHANGED')
-        (self.evidence / 'result.json').write_text(json.dumps(self.result, ensure_ascii=False, indent=2)+'\n')
+        if prepared:
+            from word_prepared_export import exclusive_json
+            exclusive_json(self.evidence / 'result.json', self.result)
+        else:
+            (self.evidence / 'result.json').write_text(json.dumps(self.result, ensure_ascii=False, indent=2)+'\n')
         return self.result
 
 
 def export_pdf(source, output, *, worker_id=None, worker_registry=None, on_native_closed=None, native_only=False):
     return ExportSession(source, output, worker_id=worker_id, worker_registry=worker_registry).export(
         on_native_closed=on_native_closed, native_only=native_only)
+
+
+def prepare_pdf(source, output, *, worker_id=None, worker_registry=None):
+    """Prepare a byte-identical private copy before the caller obtains its ticket."""
+    return ExportSession(source, output, worker_id=worker_id,
+                         worker_registry=worker_registry).prepare_only()
+
+
+def export_prepared(manifest, *, manifest_sha256, worker_id=None, worker_registry=None,
+                    runner=subprocess.run, on_native_closed=None, native_only=False,
+                    native_executor=None):
+    """Use a caller-pinned prepared export once, under the existing native lock."""
+    session = ExportSession.from_prepared(manifest, manifest_sha256=manifest_sha256, runner=runner,
+                                          worker_id=worker_id, worker_registry=worker_registry)
+    return session.export(on_native_closed=on_native_closed, native_only=native_only,
+                          native_executor=native_executor)
 
 
 def main():
@@ -310,9 +417,21 @@ def main():
     parser.add_argument('--worker-id')
     parser.add_argument('--worker-registry')
     parser.add_argument('--native-only', action='store_true', help='Return closed frozen output; no QA/PASS claim')
+    stages = parser.add_mutually_exclusive_group()
+    stages.add_argument('--prepare-only', action='store_true', help='Prepare the private copy; never start Word')
+    stages.add_argument('--use-prepared', metavar='MANIFEST', help='Adopt and dispatch one prepared export once')
+    parser.add_argument('--manifest-sha256', help='Exact SHA256 returned by --prepare-only')
     parser.add_argument('--ack-pending', action='store_true',
                         help='clear an interrupted run only when Word has no open documents')
     args = parser.parse_args()
+    if args.ack_pending and (args.prepare_only or args.use_prepared or args.manifest_sha256):
+        parser.error('--ack-pending cannot be combined with prepared-export operations')
+    if args.use_prepared and (args.source or args.output or not args.manifest_sha256):
+        parser.error('--use-prepared requires --manifest-sha256 and no source/output arguments')
+    if args.manifest_sha256 and not args.use_prepared:
+        parser.error('--manifest-sha256 requires --use-prepared')
+    if args.prepare_only and args.native_only:
+        parser.error('--prepare-only does not execute a native phase')
     if args.ack_pending:
         from word_runtime import clear_word_pending
         try:
@@ -323,14 +442,24 @@ def main():
             print(json.dumps(dict(success=False, code='RECOVERY_REQUIRED', error=str(exc)),
                              ensure_ascii=False, indent=2))
             return 1
-    if not args.source or not args.output:
+    if not args.use_prepared and (not args.source or not args.output):
         parser.error('source and output are required unless --ack-pending is used')
     try:
-        result = export_pdf(args.source, args.output, worker_id=args.worker_id, worker_registry=args.worker_registry,
-                            native_only=args.native_only)
+        if args.prepare_only:
+            result = prepare_pdf(args.source, args.output, worker_id=args.worker_id,
+                                 worker_registry=args.worker_registry)
+        elif args.use_prepared:
+            result = export_prepared(args.use_prepared, manifest_sha256=args.manifest_sha256,
+                                     worker_id=args.worker_id, worker_registry=args.worker_registry,
+                                     native_only=args.native_only)
+        else:
+            result = export_pdf(args.source, args.output, worker_id=args.worker_id, worker_registry=args.worker_registry,
+                                native_only=args.native_only)
     except Exception as exc:
         result = dict(success=False, code='INVALID_INPUT', error=str(exc))
     print(json.dumps(result, ensure_ascii=False, indent=2))
+    if args.prepare_only:
+        return 0 if result.get('code') == 'PREPARED' and result.get('input_unchanged') else 1
     ready = (result.get('success') or (args.native_only and result.get('native_closed') and
                                       result.get('code') == 'NATIVE_CLOSED_AWAITING_QA'))
     return 0 if ready and result.get('cleanup') == 'PASS' and result.get('input_unchanged') else 1

@@ -33,6 +33,30 @@ unlink a persistent flock file to force entry.
 
 ## Evidence and recovery
 
+### Prepare a private copy before the Word reservation
+
+When a job will wait for Word, prepare its private DOCX copy on the machine
+and under the OS account that will export it:
+
+```sh
+python3 scripts/word_pdf_service.py input.docx result.pdf --prepare-only
+```
+
+Save the returned `manifest.path` and `manifest.sha256` with the job. After
+obtaining the usual Word reservation, pass those values to the same release:
+
+```sh
+python3 scripts/word_pdf_service.py --use-prepared "$manifest_path" --manifest-sha256 "$manifest_sha256"
+```
+
+Preparation claims that output filename and stages the input without starting
+Word. Adoption checks the private copy and enters the existing native export
+path. A dispatch intent allows one attempt per preparation. If the process
+stops after recording intent, inspect that run's evidence before recovering the
+job. Callers managing their own QA can use `--native-only` at adoption. In
+Python, use `prepare_pdf()` and `export_prepared()`. For a Windows COM worker,
+pass its usual worker ID and registry during preparation.
+
 Every run writes `OUTPUT_STEM.word-run-ID/result.json`, `stages.jsonl`, stage
 AppleScripts, `pdfinfo.txt` and extracted text beside the requested PDF.
 Export completion requires `success=true`, `cleanup=PASS`,
