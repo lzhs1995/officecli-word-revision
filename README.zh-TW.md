@@ -15,7 +15,7 @@
 
 [觀看示範](#demo) · [開始使用](#start) · [限制](#boundaries) · [自我檢查](#check)
 
-<img src="assets/workflow.svg" alt="文件處理流程" width="960">
+<img src="assets/hero.svg" alt="示意圖：有 Word 時，wordrev 依序執行 init、audit（預設經 Word 渲染）、layout、build、verify；沒有 Word 時，make_thesis_fixture.py 產生 synthetic-thesis.docx 與 contract.json，thesis_integrity.py 寫出 check.json，檢查器遇到失敗的反例夾具以退出碼 2 結束" width="960">
 
 <sub>文件處理流程示意圖，不含真實文稿。</sub>
 
@@ -44,7 +44,7 @@
 
 | 工作流程 | 支援範圍 | 必要輸入 |
 |---|---|---|
-| `manuscript_revision` | 原生追蹤修訂、接受／拒絕副本、版面與品質檢查 | 以原稿為格式依據、已確認內容，以及專案適配器；私人適配器不包含在本倉庫 |
+| `manuscript_revision` | 原生追蹤修訂、接受／拒絕副本、版面與品質檢查 | 以原稿為格式依據、已確認內容，以及專案適配器；私人適配器不包含在本儲存庫 |
 | `thesis_format` | 單章、章節批次或已合併論文的樣式、分節、頁碼、題注與書目格式 | 有版本的學校規範設定及明確樣式／分節對應；不自動合併章節 |
 | 結構完整性檢查 | 唯讀核對內容區塊、分節、欄位、註腳、題注與書目 | DOCX及與該文件綁定的檢查契約 |
 
@@ -60,7 +60,7 @@
 
 從[AGENTS.md](AGENTS.md)與[快速開始](docs/agent-quickstart.md)閱讀；情境規則在[技能入口](skills/officecli-word-revision/SKILL.md)。`audit`可能觸發原生操作：它會檢查工具，預設透過Word呈現。
 
-**安裝CLI**（Python 3.10以上、POSIX shell；以下命令不會啟動Word）
+**安裝CLI**（Python 3.10以上，CI測試3.11；POSIX shell；以下命令不會啟動Word）
 
 ```sh
 git clone https://github.com/lzhs1995/officecli-word-revision.git && cd officecli-word-revision
@@ -75,7 +75,7 @@ python3 -m venv .venv && .venv/bin/python -m pip install .
 
 ## 首次檢查：不需要Word
 
-在倉庫根目錄執行，使用尚不存在的輸出目錄：
+在儲存庫根目錄執行，使用尚不存在的輸出目錄：
 
 ```sh
 .venv/bin/python skills/officecli-word-revision/scripts/make_thesis_fixture.py   --out-dir ./example-run
@@ -108,9 +108,9 @@ python3 -m venv .venv && .venv/bin/python -m pip install .
 - **同一Word／Zotero整合實例只能有一個原生寫入者。** 不同agent必須共用協調機制與OS鎖；不同輸出目錄或工具名稱不構成平行寫入授權。已固定文件的獨立閱讀與離線檢查可以並行。
 - 逾時或關閉結果不明時保留恢復證據，先讀回原操作；不得僅為取得乾淨狀態而清除pending、終止他人的程式或重送作業。
 - **macOS＋Microsoft Word**已有原生路徑實測，驗收範圍仍依各實際作業記錄。有界的Windows Word-only PDF worker另完成過一次合成原生匯出／關閉／退出週期及獨立PDF檢查。**Windows完整產製流程、雙worker效能及Windows Zotero外掛路徑尚未驗收**；Linux適合靜態與合成檢查，不提供原生Word排版。
-- 動態Zotero引用與書目欄位須走Word外掛路徑。OfficeCLI、文獻庫API或截圖不能代替原生欄位建立／更新；巨集返回也不代表更新完成。
+- 動態Zotero引用與書目欄位須走Word外掛路徑。OfficeCLI、文獻庫API或截圖不能代替原生欄位建立／更新；巨集返回也不代表更新完成；Refresh也不能從無到有建立書目。
 - 已知原生AutoFit路徑曾遇Word `-10006`錯誤；此次文件更新不代表已修復，須核對實際版本與環境的原生證據。
-- CI在Ubuntu與macOS執行合成測試與套件檢查，另在Windows執行一項已準備匯出檔的身分測試；不運行需授權的Word／Zotero，也不認證研究結論。人大規範設定並非校方背書。
+- CI在Ubuntu與macOS執行合成測試與套件檢查，另在Windows執行一項已準備匯出檔的身分測試；不執行需授權的Word／Zotero，也不認證研究結論。人大規範設定並非校方背書。
 
 PDF服務將原生收尾與離線檢查分開。`--native-only`保留凍結PDF並回報`NATIVE_CLOSED_AWAITING_QA`，不宣稱完整驗收，也不代表外部資源已歸還。已登記的worker別名共用既有原生鎖與pending標記。Windows透過`Window.Hwnd`綁定所屬文件、要求正常Quit，並在PowerShell宿主結束後另做一次唯讀退出觀察。詳見[macOS原生階段](skills/officecli-word-revision/references/mac-word-pdf.md)及[Windows worker證據](skills/officecli-word-revision/references/windows-word-pdf.md)。這些功能隨[#11](https://github.com/lzhs1995/officecli-word-revision/pull/11)加入；固定開發執行期`47f9d43`不包含它們。
 
@@ -118,13 +118,13 @@ PDF服務將原生收尾與離線檢查分開。`--native-only`保留凍結PDF�
 
 以下依GitHub儲存庫記錄於**2026-12-05**：
 
-| 渠道 | 身份 | 意義 |
+| 渠道 | 身分 | 意義 |
 |---|---|---|
 | `main` | `0.1.0.dev5`／`a627a71`（2026-11-30） | 安裝命令使用、CI測試的原始碼；在固定執行期之後加入#10–#14，包括#11的原生收尾變更；尚未發布 |
 | 固定開發執行期 | `0.1.0.dev5`／`47f9d43be54f9320c14d32a39d4f0ce073bb4320` | 上述可選的固定版本；屬開發預覽，不承諾穩定產製 |
 | 最新release | [`v0.1.0.dev5`](https://github.com/lzhs1995/officecli-word-revision/releases/tag/v0.1.0.dev5)／`9ef3f11`（2026-10-24） | 比上面兩列都舊，雖然套件版本相同 |
 
-套件版本與Git提交不是同一身份；不能假設同套件版本的舊tag就指向此提交。
+套件版本與Git提交不是同一身分；不能假設同套件版本的舊tag就指向此提交。
 
 ## 三個專案的分工
 
@@ -158,7 +158,7 @@ CLI與技能應來自同一提交。只沿客戶端文件所述方式註冊或�
 .venv/bin/python -m pip wheel . --no-deps --wheel-dir dist
 ```
 
-這是`Synthetic tests and packaging` workflow的最後兩步，在Ubuntu與macOS以Python 3.11執行。在此之前，CI會安裝套件、執行`wordrev --version`，並對有效範例與四個反例執行檢查器，預期退出碼分別為`0`與`2`。`a627a71`的CI執行中，單元測試結尾如下：
+這是`Synthetic tests and packaging` workflow的最後兩步，在Ubuntu與macOS以Python 3.11執行。在此之前，CI會安裝套件、執行`wordrev --version`，並對有效範例與四個反例執行檢查器，預期退出碼分別為`0`與`2`。`a627a71`的CI執行中，Ubuntu job的單元測試結尾如下：
 
 ```text
 Ran 228 tests in 25.474s

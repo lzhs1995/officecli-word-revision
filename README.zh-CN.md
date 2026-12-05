@@ -15,7 +15,7 @@
 
 [观看演示](#demo) · [开始使用](#start) · [限制](#boundaries) · [自检](#check)
 
-<img src="assets/workflow.svg" alt="文档处理流程" width="960">
+<img src="assets/hero.svg" alt="示意图：有 Word 时，wordrev 依次运行 init、audit（默认经 Word 渲染）、layout、build、verify；没有 Word 时，make_thesis_fixture.py 生成 synthetic-thesis.docx 与 contract.json，thesis_integrity.py 写出 check.json，检查器遇到失败的反例夹具以退出码 2 结束" width="960">
 
 <sub>文档处理流程示意图，不含真实文稿。</sub>
 
@@ -28,7 +28,7 @@
 ## 演示
 
 <a href="https://www.youtube.com/watch?v=jhrOrnbdLlM"><img src="https://i.ytimg.com/vi/jhrOrnbdLlM/maxresdefault.jpg" alt="30 秒看懂 DOCX 结构检查" width="400"></a> <a href="https://www.youtube.com/watch?v=Y5JtJIIkwZU"><img src="https://i.ytimg.com/vi/Y5JtJIIkwZU/maxresdefault.jpg" alt="合成论文结构检查" width="400"></a>
-<br><sub>30 秒看懂 DOCX 结构检查（0:30）· 合成论文结构检查（3:19）· English / 繁體中文字幕 · 合成 DOCX</sub>
+<br><sub>30 秒看懂 DOCX 结构检查（0:30）· 合成论文结构检查（3:19）· 英文 / 繁体中文字幕 · 合成 DOCX</sub>
 
 用合成学术 DOCX 演示只读结构检查、四个反例和 Word 只读画面；视频没有执行原生修订、原生排版或 Zotero 引用刷新。两支视频都是无声剪辑版，带繁中和英文硬字幕。
 
@@ -60,7 +60,7 @@
 
 从 [AGENTS.md](AGENTS.md) 和 [快速开始](docs/agent-quickstart.md) 读起；场景规则在 [技能入口](skills/officecli-word-revision/SKILL.md)。`audit` 可能触发原生操作：它会检查工具，默认通过 Word 渲染。
 
-**安装 CLI**（Python 3.10 及以上、POSIX shell；以下命令不会启动 Word）
+**安装 CLI**（Python 3.10 及以上，CI 测试 3.11；POSIX shell；以下命令不会启动 Word）
 
 ```sh
 git clone https://github.com/lzhs1995/officecli-word-revision.git && cd officecli-word-revision
@@ -108,7 +108,7 @@ python3 -m venv .venv && .venv/bin/python -m pip install .
 - **同一个 Word／Zotero 集成实例只能有一个原生写入者。** 共用实例的 agent 必须使用同一套协调机制和系统锁；换输出目录或换工具名都不构成并行写入的授权。对已冻结文件的独立读取和 QA 可以并行。
 - 超时或关闭结果不明时保留恢复证据，先读回原操作；不要只为得到干净状态就清除 pending、结束别人的程序或重跑作业。
 - 原生路径已在 **macOS + Microsoft Word** 上实测，验收范围以各次实际作业为准。有界的 Windows Word-only PDF worker 另外完成过一次合成的原生导出／关闭／退出周期和独立的 PDF QA。**Windows 完整生产流程、双 worker 性能和 Windows Zotero 插件路径尚未验收**。Linux 适合静态和合成检查，不提供原生 Word 渲染。
-- 动态 Zotero 引用和参考文献域必须走 Word 插件路径。OfficeCLI、文献库 API 和截图都不能代替原生的域插入或刷新；宏返回也不代表刷新已完成。
+- 动态 Zotero 引用和参考文献域必须走 Word 插件路径。OfficeCLI、文献库 API 和截图都不能代替原生的域插入或刷新；宏返回也不代表刷新已完成；Refresh 也不能从无到有创建参考文献。
 - 已知某条原生 AutoFit 路径遇到过 Word 错误 `-10006`；这次文档更新不代表它已修复。请核对你所用版本和环境的原生证据。
 - CI 在 Ubuntu 和 macOS 上运行合成测试与打包检查，另在 Windows 上运行一项已准备导出文件的身份测试；不运行需要授权的 Word／Zotero，也不认证研究结论。人大配置不是校方背书。
 
@@ -158,7 +158,7 @@ CLI 和技能应来自同一提交。只按客户端文档规定的方式注册�
 .venv/bin/python -m pip wheel . --no-deps --wheel-dir dist
 ```
 
-这是 `Synthetic tests and packaging` workflow 的最后两步，在 Ubuntu 和 macOS 上用 Python 3.11 运行。在此之前，CI 会安装包、运行 `wordrev --version`，并对有效样例和四个反例运行检查器，预期退出码分别为 `0` 和 `2`。`a627a71` 的 CI 运行中，单元测试结尾如下：
+这是 `Synthetic tests and packaging` workflow 的最后两步，在 Ubuntu 和 macOS 上用 Python 3.11 运行。在此之前，CI 会安装包、运行 `wordrev --version`，并对有效样例和四个反例运行检查器，预期退出码分别为 `0` 和 `2`。`a627a71` 的 CI 运行中，Ubuntu 任务的单元测试结尾如下：
 
 ```text
 Ran 228 tests in 25.474s

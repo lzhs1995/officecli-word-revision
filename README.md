@@ -15,7 +15,7 @@ English · [简体中文](README.zh-CN.md) · [繁體中文](README.zh-TW.md)
 
 [Watch the demo](#demo) · [Get started](#start) · [Limits](#boundaries) · [Check it](#check)
 
-<img src="assets/workflow.svg" alt="Document workflow" width="960">
+<img src="assets/hero.svg" alt="Diagram: with Word available, wordrev runs init, audit (rendered through Word by default), layout, build and verify; without Word, make_thesis_fixture.py writes synthetic-thesis.docx and contract.json, thesis_integrity.py writes check.json, and the checker exits with code 2 on a failing fixture" width="960">
 
 <sub>Schematic of the document workflow. It contains no real manuscript.</sub>
 
@@ -58,7 +58,7 @@ Phase fingerprints and cached results support recovery. Frozen statistical artif
 
 Start at [AGENTS.md](AGENTS.md) and [the agent quickstart](docs/agent-quickstart.md); the [skill](skills/officecli-word-revision/SKILL.md) holds the scenario rules. Treat `audit` as potentially native: it checks tools and renders through Word by default.
 
-**Install the CLI** (Python 3.10 or newer, POSIX shell; these commands do not start Word)
+**Install the CLI** (Python 3.10 or newer, CI tests 3.11; POSIX shell; these commands do not start Word)
 
 ```sh
 git clone https://github.com/lzhs1995/officecli-word-revision.git && cd officecli-word-revision
@@ -106,7 +106,7 @@ With a reviewed job and the native prerequisites ready:
 - **One native writer per Word/Zotero integration instance.** Agents sharing an instance must use the same coordination and OS lock. Separate output folders or different tool names do not authorize concurrent native writers. Independent frozen-file reading and QA can run in parallel.
 - A timeout or uncertain close retains recovery evidence. Read back the original operation; do not clear pending state, kill another user's application or replay a job merely to obtain a clean status.
 - Native paths have been exercised on **macOS with Microsoft Word**, with task-specific acceptance limits. The bounded Windows Word-only PDF worker has also completed one synthetic native export/close/exit lifecycle and separate PDF QA. A complete Windows production workflow, dual-worker performance and the Windows Zotero plugin route have **not been accepted**. Linux is suitable for static and synthetic checks, not native Word rendering.
-- Live Zotero citation/bibliography fields require the Word plugin route. OfficeCLI, library APIs and screenshots cannot substitute for native field creation or refresh. A macro returning does not prove refresh completed.
+- Live Zotero citation/bibliography fields require the Word plugin route. OfficeCLI, library APIs and screenshots cannot substitute for native field creation or refresh. A macro returning does not prove refresh completed, and Refresh cannot create a bibliography that does not exist yet.
 - A known native AutoFit path has encountered Word error `-10006`; this documentation update does not establish that it is fixed. Check the relevant native evidence for the version and environment you use.
 - CI runs synthetic tests and packaging checks on Ubuntu and macOS, plus one Windows test of prepared-export identity. It does not run licensed Word/Zotero applications or certify research conclusions. The RUC profile is not an official university endorsement.
 
@@ -163,7 +163,7 @@ Install the CLI and skill from the same commit. Register or copy `skills/officec
 .venv/bin/python -m pip wheel . --no-deps --wheel-dir dist
 ```
 
-These are the last two steps of the `Synthetic tests and packaging` workflow, which runs them with Python 3.11 on Ubuntu and macOS. Before them, CI installs the package, runs `wordrev --version`, and runs the checker on the valid fixture and all four negative fixtures, expecting exit codes `0` and `2`. The unit tests end like this in the CI run on `a627a71`:
+These are the last two steps of the `Synthetic tests and packaging` workflow, which runs them with Python 3.11 on Ubuntu and macOS. Before them, CI installs the package, runs `wordrev --version`, and runs the checker on the valid fixture and all four negative fixtures, expecting exit codes `0` and `2`. The unit tests end like this in the Ubuntu job of the CI run on `a627a71`:
 
 ```text
 Ran 228 tests in 25.474s
