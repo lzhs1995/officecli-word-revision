@@ -78,11 +78,55 @@ A close failure returns failure, retains the unpublished native file and marks
 pending; no QA or publication is attempted. The result fields and successful
 `EXPORT_PASS` contract remain compatible, but a close failure is no longer
 reported as an export success. `os_lock_wait_seconds` and
-`os_lock_held_seconds` measure only the OS lock. This function does not manage
+`os_lock_held_seconds` measure the service's lock context. When an outer caller
+already holds the same reentrant lock, these do not measure its full physical
+ownership interval. This function does not manage
 the resource broker: `broker_managed=false`, `logical_reservation_seconds=null`.
 Its caller must record reservation acquisition/release and duration separately.
-The optional `on_native_closed` callback runs after lock release and before QA;
-it can invoke an already-authorized outer reconciliation protocol, not infer it.
+The optional `on_native_closed` callback runs after the service lock context exits
+and before QA; an outer physical lock may still be held. It can invoke an
+already-authorized outer reconciliation protocol, not infer it.
+
+### Optional physical lock bounds
+
+New Python callers can pass a fresh empty plain dict to the shared runtime:
+
+```python
+from word_runtime import word_lock
+
+measurement = {}
+with word_lock("export-controller", measurement=measurement):
+    # Perform the already-authorized operation through its original entry.
+    pass
+```
+
+The optional dictionary uses `schema="word-lock-measurement-v1"`,
+`clock="monotonic_ns"`, and identifies its PID, thread, lock path and opened
+file's device/inode. With `kind="physical"` and `state="RELEASED"`,
+`acquire_before_ns` / `acquire_after_ns` bracket the successful lock call, and
+`release_before_ns` / `release_after_ns` bracket its successful explicit unlock.
+`physical_hold_lower_ns = release_before_ns - acquire_after_ns` and
+`physical_hold_upper_ns = release_after_ns - acquire_before_ns` bound the
+physical hold; neither is an exact kernel timestamp. `wait_duration_ns` covers
+all acquisition attempts through success (or failed waiting), whereas the hold
+bounds exclude unsuccessful acquisition attempts. No cross-process or
+cross-machine timestamp subtraction is required. macOS uses `backend="flock"`;
+Windows uses `backend="msvcrt"` for its existing byte-range lock.
+
+Same-thread nesting reports `kind="reentrant"`, `state="REENTRANT"` and null
+physical bounds: that context did not acquire or release a physical lock. A
+timeout reports `NOT_ACQUIRED`. An error after acquisition but before normal
+entry, or a failed explicit unlock, reports `RELEASE_UNCONFIRMED` with null
+bounds. The original fd-close/error behavior still applies; fd closure is not
+invented as a measured explicit unlock. A body exception can still have
+`state="RELEASED"` if its `finally` successfully unlocked: this records lock
+release, not operation success or resource-ticket release. Only normal callers
+decide whether their original business and native-close receipts succeeded.
+
+Measurement performs no additional disk write, application call or reservation
+action. Default callers retain their existing behavior. New code belongs in a
+new immutable release; do not replace the runtime pinned by an already-prepared
+manifest or alter a frozen benchmark merely to add timing.
 
 New jobs may select `--worker-id mac-test|windows-test --worker-registry PATH`.
 Registration binds machine, user, OS session, current-user Word instance and an
