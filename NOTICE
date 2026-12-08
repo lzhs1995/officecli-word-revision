@@ -1,0 +1,12 @@
+OfficeCLI Academic Word
+
+Figure 1 uses crops from the project's original terminal capture,
+officecli-5cases.cast, recorded with synthetic DOCX fixtures. The
+OfficeCLI and Word workflow diagrams were drawn for this documentation.
+
+This software calls the separately installed OfficeCLI executable.
+Upstream Word handler attribution: Copyright 2026 OfficeCLI
+(https://OfficeCLI.AI). License: Apache-2.0.
+https://github.com/iOfficeAI/OfficeCLI
+
+No OfficeCLI source code was included in this documentation change.

@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="425" viewBox="0 0 1200 425" role="img" aria-labelledby="title desc">
+  <title id="title">The Word revision pipeline and its external CLI</title>
+  <desc id="desc">The Python revision pipeline invokes the external OfficeCLI executable for document operations. Separate research tools support review, statistical analysis, figures, notes and handoffs.</desc>
+  <style>
+    text {font-family:Helvetica,Arial,sans-serif;fill:#223842}
+    .heading {font-size:29px;font-weight:bold}
+    .name {font-size:25px;font-weight:bold}
+    .role {font-size:16px;font-weight:bold;fill:#34675d}
+    .detail {font-size:18px}
+  </style>
+  <defs><marker id="arrow" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M1 1L6 3.5L1 6" fill="none" stroke="#2d6e65" stroke-width="1.3"/></marker></defs>
+  <rect width="1200" height="425" fill="white"/>
+  <text x="34" y="50" class="heading">How wordrev uses OfficeCLI</text>
+  <rect x="34" y="80" width="431" height="153" rx="6" fill="#edf4f1" stroke="#92b8aa"/>
+  <text x="54" y="114" class="role">This repository</text>
+  <text x="54" y="150" class="name">officecli-word-revision</text>
+  <text x="54" y="183" class="detail">Runs the academic revision pipeline</text>
+  <text x="54" y="210" class="detail">and checks the candidate document.</text>
+  <line x1="474" y1="160" x2="720" y2="160" stroke="#2d6e65" stroke-width="3" marker-end="url(#arrow)"/>
+  <text x="596" y="141" class="detail" text-anchor="middle">calls the executable</text>
+  <rect x="735" y="80" width="431" height="153" rx="6" fill="#edf2f8" stroke="#9cb3ce"/>
+  <text x="755" y="114" class="role">External dependency</text>
+  <text x="755" y="150" class="name">iOfficeAI/OfficeCLI</text>
+  <text x="755" y="183" class="detail">Its Word handler implements document</text>
+  <text x="755" y="210" class="detail">operations such as adding an element.</text>
+  <line x1="34" y1="268" x2="1166" y2="268" stroke="#cbd8da"/>
+  <text x="34" y="307" class="name">Related research tools</text>
+  <text x="34" y="347" class="detail">thesis-refiner reviews evidence. The RStudio workbench produces statistical results.</text>
+  <text x="34" y="382" class="detail">Other projects cover agent handoffs, editable PowerPoint diagrams, research notes and a planned thesis template.</text>
+</svg>
