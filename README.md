@@ -30,6 +30,34 @@ English · [简体中文](README.zh-CN.md) · [繁體中文](README.zh-TW.md)
 
 Read-only structural checks on synthetic academic DOCX files, including four negative cases and a read-only Word view. This demonstration does not run native revision, native layout or Zotero citation refresh. Both videos are silent and edited, with burned-in Traditional Chinese and English captions.
 
+## Features
+
+![Terminal output for a valid document, an unresolved cross-reference and an unexpected page-number restart](assets/features.png)
+
+*Figure 1. Crops from the original terminal recording of five synthetic DOCX cases. These three panels show the offline structural checker.*
+
+### 1. Check a valid fixture
+
+Run the checker on the generated DOCX with its matching contract. The first panel shows `status=PASS rc=0` and zero errors. The report covers the structural rules declared in that contract.
+
+### 2. Find broken references
+
+In the second panel, the checker reports both an empty or missing reference target and an unreferenced caption, `figure11`. Use the target and caption identifiers in the report to locate the broken link in the document.
+
+### 3. Detect a page-number restart
+
+The third panel shows `PAGE_NUMBER_RESTART` in the appendix fixture. The checker returns exit code 2, so a build script can stop before export. The [first check](#first-check-no-word-required) includes the command to reproduce the case.
+
+## Architecture
+
+![Offline DOCX checks, the job pipeline, external Word and Zotero operations, PDF page rendering and saved field snapshots](assets/architecture.png)
+
+*Figure 2. Solid arrows trace calls. Dashed arrows trace file reads or returned results.*
+
+- **Check a synthetic document.** `make_thesis_fixture.py` creates a DOCX and its contract. `thesis_integrity.py` reads them and writes the structural findings to `check.json`. This route runs without Word.
+- **Prepare and run a native job.** `wordrev init` writes a job file for review. Running the reviewed job calls its adapter and invokes OfficeCLI for document operations. By default, `audit` renders the source through Word. Jobs that require live citation refresh use the Word plug-in and Zotero; verification continues against the saved document.
+- **Inspect the output.** Word exports the PDF. The pipeline calls Poppler’s `pdftoppm` to create page images for visual review. Separately, `word_field_snapshot.py` compares field snapshots from saved copies and supplied page counts. [Native execution and limits](#boundaries)
+
 ## Why use it
 
 | Without it | With `wordrev` |
@@ -175,10 +203,27 @@ Read [SECURITY.md](SECURITY.md) for safe reporting. Publish generic code, rules 
 
 ## Related projects
 
-- [thesis-refiner](https://github.com/lzhs1995/thesis-refiner): evidence-traced thesis refinement, with NotebookLM review of a frozen PDF and local verification.
-- [clauder-rstudio-workbench](https://github.com/lzhs1995/clauder-rstudio-workbench): live R execution and compareGroups in RStudio, the source of statistical results in [RStudio integration](docs/rstudio-integration.md).
-- [Yang PPT Framework](https://github.com/lzhs1995/yang-ppt-framework): an agent skill for academic framework diagrams and native PowerPoint box-and-line layouts.
-- [Academic LLM Wiki](https://github.com/lzhs1995/academic-llm-wiki): an Obsidian research vault shared by several agents, with citation and link validators.
-- [RUC-thesisdown](https://github.com/lzhs1995/RUC-thesisdown): a planned RUC bookdown thesis template; no template source yet.
+![Figure 3. The revision pipeline calls OfficeCLI for document operations. The other repositories support separate research tasks.](assets/related-projects.png)
+
+GitHub metadata checked on 2026-12-08 at 21:34 Taipei time. All listed repositories use `main`. GitHub identifies this project and the listed repositories as non-forks.
+
+### External dependency
+
+| Repository | Role and source | Stars | SPDX | Latest commit (UTC) |
+| --- | --- | ---: | --- | --- |
+| [iOfficeAI/OfficeCLI](https://github.com/iOfficeAI/OfficeCLI) | Document operations. The external Word handler adds elements to a DOCX. The local pipeline calls the executable and verifies the resulting file. [Source](https://github.com/iOfficeAI/OfficeCLI/blob/95b66e3392a33ec6150cbb2a18b2efaa99cabf76/src/officecli/Handlers/Word/WordHandler.Add.cs#L18-L21) | 33,843 | Apache-2.0 | [2026-12-08 08:24:06](https://github.com/iOfficeAI/OfficeCLI/commit/95b66e3392a33ec6150cbb2a18b2efaa99cabf76) |
+
+This documentation uses no code from OfficeCLI. [Pipeline call site](https://github.com/lzhs1995/officecli-word-revision/blob/f088992eb269832fccaae68dbb24725b792fbb43/skills/officecli-word-revision/scripts/word_revision_pipeline.py#L274-L279)
+
+### Related research repositories
+
+| Repository | Role and source | Stars | SPDX | Latest commit (UTC) |
+| --- | --- | ---: | --- | --- |
+| [thesis-refiner](https://github.com/lzhs1995/thesis-refiner) | Manuscript review. Inventories a DOCX and traces claims to evidence. [Source](https://github.com/lzhs1995/thesis-refiner/blob/05f33acfdb57a33f9c8a3b50ce755863c404270e/scripts/workflow.py#L56-L63) | 0 | MIT | [2026-12-05 21:26:00](https://github.com/lzhs1995/thesis-refiner/commit/05f33acfdb57a33f9c8a3b50ce755863c404270e) |
+| [clauder-rstudio-workbench](https://github.com/lzhs1995/clauder-rstudio-workbench) | Statistical analysis in a named RStudio session. The [RStudio integration guide](docs/rstudio-integration.md) explains how results enter the document workflow. [Source](https://github.com/lzhs1995/clauder-rstudio-workbench/blob/8a2d0fa52af780abd1bfaf31c369987571ec84fa/skills/clauder-rstudio-workbench/clauder_workbench/mcp_client.py#L219-L227) | 0 | MIT | [2026-12-08 13:16:36](https://github.com/lzhs1995/clauder-rstudio-workbench/commit/8a2d0fa52af780abd1bfaf31c369987571ec84fa) |
+| [yang-ppt-framework](https://github.com/lzhs1995/yang-ppt-framework) | Produces editable PowerPoint framework diagrams. [Source](https://github.com/lzhs1995/yang-ppt-framework/blob/846a6066fd2a16fb9430bddd2380185bdfe72bbf/SKILL.md#L21-L25) | 0 | MIT | [2026-12-05 21:26:24](https://github.com/lzhs1995/yang-ppt-framework/commit/846a6066fd2a16fb9430bddd2380185bdfe72bbf) |
+| [academic-llm-wiki](https://github.com/lzhs1995/academic-llm-wiki) | Maintains research notes and checks quotations and links. [Source](https://github.com/lzhs1995/academic-llm-wiki/blob/9cd70c99f152b0c6147514bccfe22908988cc458/tools/wiki-lint.py#L138-L143) | 0 | MIT | [2026-12-05 21:26:45](https://github.com/lzhs1995/academic-llm-wiki/commit/9cd70c99f152b0c6147514bccfe22908988cc458) |
+| [RUC-thesisdown](https://github.com/lzhs1995/RUC-thesisdown) | Planned bookdown template. Only a status page is published. [Status](https://github.com/lzhs1995/RUC-thesisdown/blob/57a5044b67afbd7beacd10046369e50d559bc7dc/README.md#L5-L11) | 0 | Unspecified | [2026-12-05 20:51:11](https://github.com/lzhs1995/RUC-thesisdown/commit/57a5044b67afbd7beacd10046369e50d559bc7dc) |
+| [multi-agent-collaboration](https://github.com/lzhs1995/multi-agent-collaboration) | Coordinates agent handoffs and task ownership. [Source](https://github.com/lzhs1995/multi-agent-collaboration/blob/992b4482785d07379706237338619053c01349d7/scripts/collaboration_profile.py#L40-L48) | 0 | MIT | [2026-12-08 12:59:46](https://github.com/lzhs1995/multi-agent-collaboration/commit/992b4482785d07379706237338619053c01349d7) |
 
 [MIT License](LICENSE) · © 2026 lzhs1995

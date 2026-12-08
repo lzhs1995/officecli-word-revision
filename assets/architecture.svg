@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="938" viewBox="0 0 1280 938" role="img" aria-labelledby="title desc">
+  <title id="title">Inside the Word revision workflow</title>
+  <desc id="desc">Read the offline structural check across the top. The lower diagram pairs Python components and their external processes. A contract, a native export, and local PDF checks produce separate evidence.</desc>
+  <defs><marker id="tip" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0L9 4.5L0 9" fill="#385662"/></marker></defs>
+  <style>text{font-family:Arial,Helvetica,sans-serif;fill:#17323b}.title{font-size:37px;font-weight:bold}.section{font-size:22px;font-weight:bold}.node{font-size:21px;font-weight:bold}.mono{font-family:Menlo,monospace;font-size:18px;font-weight:bold}.body{font-size:18px}.small{font-size:16px;fill:#3d555d}.box{stroke-width:1.4}.call,.read{fill:none;stroke:#385662;stroke-width:2;marker-end:url(#tip)}.read{stroke-dasharray:6 5}</style>
+  <rect width="1280" height="938" fill="#f4f6f4"/>
+  <text x="34" y="53" class="title">Inside the Word revision workflow</text>
+  <rect x="28" y="78" width="1224" height="165" rx="6" class="box" fill="#ffffff" stroke="#cad3d2"/>
+  <text x="48" y="108" class="section">Offline structural check</text>
+  <rect x="48" y="128" width="319" height="90" rx="6" class="box" fill="#e4eff7" stroke="#8eacc1"/>
+  <text x="62" y="157" class="mono">make_thesis_fixture.py</text>
+  <text x="62" y="186" class="body">Write synthetic DOCX + contract.</text>
+  <rect x="404" y="128" width="308" height="90" rx="6" class="box" fill="#e4eff7" stroke="#8eacc1"/>
+  <text x="418" y="157" class="mono">thesis_integrity.py</text>
+  <text x="418" y="186" class="body">Check DOCX against the contract.</text>
+  <rect x="772" y="128" width="460" height="90" rx="6" class="box" fill="#f1eaf4" stroke="#b297bd"/>
+  <text x="786" y="157" class="mono">check.json</text>
+  <text x="786" y="186" class="body">Structural result; no native Word or Zotero run.</text>
+  <path class="read" d="M367 170H402"/>
+  <path class="read" d="M712 170H770"/>
+  <rect x="28" y="262" width="725" height="565" rx="6" class="box" fill="#ffffff" stroke="#cad3d2"/>
+  <rect x="846" y="262" width="406" height="565" rx="6" class="box" fill="#ffffff" stroke="#cad3d2"/>
+  <text x="46" y="298" class="section">Job planning and repository tools</text>
+  <text x="865" y="298" class="section">External processes</text>
+  <rect x="48" y="319" width="682" height="70" rx="6" class="box" fill="#e4eff7" stroke="#8eacc1"/>
+  <text x="62" y="348" class="mono">wordrev   /   word_revision_pipeline.py</text>
+  <text x="62" y="377" class="body">init writes the job file for review.</text>
+  <rect x="48" y="412" width="682" height="74" rx="6" class="box" fill="#e4eff7" stroke="#8eacc1"/>
+  <text x="62" y="441" class="node">audit / layout / build / verify</text>
+  <text x="62" y="470" class="body">Run the reviewed job with its adapter. Audit renders in Word by default.</text>
+  <rect x="867" y="412" width="364" height="74" rx="6" class="box" fill="#e3f1e8" stroke="#83aa92"/>
+  <text x="881" y="441" class="node">OfficeCLI</text>
+  <text x="881" y="470" class="body">Read and operate on DOCX content.</text>
+  <rect x="48" y="506" width="682" height="74" rx="6" class="box" fill="#e4eff7" stroke="#8eacc1"/>
+  <text x="62" y="535" class="node">Native PDF export</text>
+  <text x="62" y="564" class="body">The adapter exports through Word; word_pdf_service.py supports staged export.</text>
+  <rect x="867" y="506" width="364" height="74" rx="6" class="box" fill="#e3f1e8" stroke="#83aa92"/>
+  <text x="881" y="535" class="node">Microsoft Word</text>
+  <text x="881" y="564" class="body">Paginate and export the owned copy.</text>
+  <rect x="48" y="600" width="682" height="74" rx="6" class="box" fill="#e4eff7" stroke="#8eacc1"/>
+  <text x="62" y="629" class="mono">word_runtime.py</text>
+  <text x="62" y="658" class="body">Invoke ZoteroRefresh on the owned document when the job requires it.</text>
+  <rect x="867" y="600" width="364" height="74" rx="6" class="box" fill="#e3f1e8" stroke="#83aa92"/>
+  <text x="881" y="629" class="node">Word plug-in + Zotero</text>
+  <text x="881" y="658" class="body">Refresh live citation fields.</text>
+  <rect x="48" y="694" width="682" height="102" rx="6" class="box" fill="#e4eff7" stroke="#8eacc1"/>
+  <text x="62" y="723" class="node">PDF checks and page images</text>
+  <text x="62" y="752" class="body">word_revision_pipeline.py invokes pdftoppm on the exported PDF.</text>
+  <text x="62" y="776" class="body">PNG pages are available for visual review.</text>
+  <rect x="867" y="694" width="364" height="102" rx="6" class="box" fill="#e3f1e8" stroke="#83aa92"/>
+  <text x="881" y="723" class="node">pdftoppm  /  Poppler</text>
+  <text x="881" y="752" class="body">Rasterize PDF pages as PNG images.</text>
+  <path class="call" d="M389 389V410"/><text x="406" y="407" class="small">invoke the reviewed job</text>
+  <path class="call" d="M730 439H865"/>
+  <path class="read" d="M867 466H732"/>
+  <path class="call" d="M730 533H865"/>
+  <path class="read" d="M867 560H732"/>
+  <path class="call" d="M730 627H865"/>
+  <path class="read" d="M867 654H732"/>
+  <path class="call" d="M730 721H865"/>
+  <path class="read" d="M867 748H732"/>
+  <rect x="28" y="843" width="1224" height="59" rx="6" class="box" fill="#f1eaf4" stroke="#b297bd"/>
+  <text x="48" y="878" class="node">Independent field comparison</text>
+  <text x="364" y="878" class="body">word_field_snapshot.py compares before/after snapshots of saved files and supplied page counts.</text>
+  <text x="43" y="925" class="small">Blue: repository tools</text>
+  <text x="282" y="925" class="small">Green: external processes</text>
+  <text x="566" y="925" class="small">Purple: file evidence</text>
+  <path class="call" d="M786 919H827"/>
+  <text x="839" y="925" class="small">request</text>
+  <path class="read" d="M937 919H978"/>
+  <text x="990" y="925" class="small">result or read</text>
+</svg>

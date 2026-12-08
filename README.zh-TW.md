@@ -32,6 +32,34 @@
 
 以合成學術DOCX示範唯讀結構檢查、四個負例與Word唯讀畫面；本片未執行原生修訂、原生排版或Zotero引用更新。兩支影片皆為無聲剪輯版，附繁中／英文燒錄字幕。
 
+## 功能
+
+![終端依序顯示有效文件通過、交互參照失效，以及附錄頁碼意外重新起算](assets/features.png)
+
+*圖 1. 裁自五個合成 DOCX 案例的原始終端錄影。三個畫面皆為離線結構檢查。*
+
+### 1. 驗證結構正確的合成文件
+
+將產生的 DOCX 與配套契約交給檢查程式。第一個畫面顯示 `status=PASS rc=0`，錯誤數為零。報告涵蓋契約列出的結構規則。
+
+### 2. 找出失效的交互參照
+
+第二個畫面同時指出參照目標遺失或為空，以及標號 `figure11` 未被引用。依報告中的目標與標號識別碼，即可回到文件找出中斷的參照。
+
+### 3. 找出意外重新起算的頁碼
+
+第三個畫面中，附錄案例觸發 `PAGE_NUMBER_RESTART`。檢查程式傳回結束碼 2，建置腳本可據此在匯出前停止。下方「首次檢查」提供重現此案例的指令。
+
+## 架構
+
+![離線 DOCX 檢查、作業流程、外部 Word 與 Zotero、PDF 頁面轉圖，以及已儲存的功能變數快照](assets/architecture.png)
+
+*圖 2. 實線表示呼叫，虛線表示讀取檔案或傳回結果。*
+
+- **檢查合成文件。** `make_thesis_fixture.py` 產生 DOCX 與配套契約；`thesis_integrity.py` 讀取兩者，將結構檢查結果寫入 `check.json`。此路徑無須 Word。
+- **準備並執行原生作業。** `wordrev init` 寫出作業檔供審閱。執行已審閱的作業時，流程會呼叫配接器，並以 OfficeCLI 操作文件。`audit` 預設透過 Word 轉譯來源檔案。需要更新引文功能變數的作業會呼叫 Word 增益集與 Zotero，之後再核對已儲存的文件。
+- **核驗輸出。** Word 匯出 PDF，流程呼叫 Poppler 的 `pdftoppm` 將各頁轉成圖片，供逐頁檢視。另可用 `word_field_snapshot.py` 比較已儲存副本中的功能變數快照及傳入的頁數。[原生執行與限制](#boundaries)
+
 ## 為什麼用
 
 | 沒有它 | 有了`wordrev` |
@@ -170,10 +198,27 @@ OK (skipped=1)
 
 ## 相關專案
 
-- [thesis-refiner](https://github.com/lzhs1995/thesis-refiner)：以證據追溯精煉論文，用NotebookLM審閱凍結PDF並在本地核驗。
-- [clauder-rstudio-workbench](https://github.com/lzhs1995/clauder-rstudio-workbench)：在RStudio中執行R與compareGroups，是[RStudio銜接](docs/rstudio-integration.md)所述統計結果的來源。
-- [Yang PPT Framework](https://github.com/lzhs1995/yang-ppt-framework)：學術框架圖與原生PowerPoint方框連線排版的agent技能。
-- [Academic LLM Wiki](https://github.com/lzhs1995/academic-llm-wiki)：多個agent共用的Obsidian研究知識庫，附引用與連結驗證器。
-- [RUC-thesisdown](https://github.com/lzhs1995/RUC-thesisdown)：人大bookdown論文範本規劃中，尚無範本原始碼。
+![圖 3. 修訂流程呼叫 OfficeCLI 處理文件，其他儲存庫各自負責不同的研究任務。](assets/related-projects.png)
+
+以下 GitHub 資料核查於臺北時間 2026-12-08 21:34。各儲存庫的預設分支均為 `main`。GitHub 將本專案與表中的儲存庫均標為非 fork。
+
+### 外部相依工具
+
+| 儲存庫 | 分工與原始碼 | 星標 | SPDX | 最近提交（UTC） |
+| --- | --- | ---: | --- | --- |
+| [iOfficeAI/OfficeCLI](https://github.com/iOfficeAI/OfficeCLI) | 文件操作。上游 Word 處理器可在 DOCX 中新增元素；本專案的流程呼叫其執行檔並查核結果檔案。 [原始碼](https://github.com/iOfficeAI/OfficeCLI/blob/95b66e3392a33ec6150cbb2a18b2efaa99cabf76/src/officecli/Handlers/Word/WordHandler.Add.cs#L18-L21) | 33,843 | Apache-2.0 | [2026-12-08 08:24:06](https://github.com/iOfficeAI/OfficeCLI/commit/95b66e3392a33ec6150cbb2a18b2efaa99cabf76) |
+
+本次文件更新未複製 OfficeCLI 的程式碼。 [本專案呼叫位置](https://github.com/lzhs1995/officecli-word-revision/blob/f088992eb269832fccaae68dbb24725b792fbb43/skills/officecli-word-revision/scripts/word_revision_pipeline.py#L274-L279)
+
+### 相關研究儲存庫
+
+| 儲存庫 | 分工與原始碼 | 星標 | SPDX | 最近提交（UTC） |
+| --- | --- | ---: | --- | --- |
+| [thesis-refiner](https://github.com/lzhs1995/thesis-refiner) | 評閱稿件，盤點 DOCX 並追溯論點的證據。 [原始碼](https://github.com/lzhs1995/thesis-refiner/blob/05f33acfdb57a33f9c8a3b50ce755863c404270e/scripts/workflow.py#L56-L63) | 0 | MIT | [2026-12-05 21:26:00](https://github.com/lzhs1995/thesis-refiner/commit/05f33acfdb57a33f9c8a3b50ce755863c404270e) |
+| [clauder-rstudio-workbench](https://github.com/lzhs1995/clauder-rstudio-workbench) | 在具名 RStudio 工作階段中進行統計分析。[RStudio 整合指南](docs/rstudio-integration.md)說明如何將分析結果用於文件。 [原始碼](https://github.com/lzhs1995/clauder-rstudio-workbench/blob/8a2d0fa52af780abd1bfaf31c369987571ec84fa/skills/clauder-rstudio-workbench/clauder_workbench/mcp_client.py#L219-L227) | 0 | MIT | [2026-12-08 13:16:36](https://github.com/lzhs1995/clauder-rstudio-workbench/commit/8a2d0fa52af780abd1bfaf31c369987571ec84fa) |
+| [yang-ppt-framework](https://github.com/lzhs1995/yang-ppt-framework) | 製作可編輯的 PowerPoint 研究架構圖。 [原始碼](https://github.com/lzhs1995/yang-ppt-framework/blob/846a6066fd2a16fb9430bddd2380185bdfe72bbf/SKILL.md#L21-L25) | 0 | MIT | [2026-12-05 21:26:24](https://github.com/lzhs1995/yang-ppt-framework/commit/846a6066fd2a16fb9430bddd2380185bdfe72bbf) |
+| [academic-llm-wiki](https://github.com/lzhs1995/academic-llm-wiki) | 維護研究筆記，查核引文與連結。 [原始碼](https://github.com/lzhs1995/academic-llm-wiki/blob/9cd70c99f152b0c6147514bccfe22908988cc458/tools/wiki-lint.py#L138-L143) | 0 | MIT | [2026-12-05 21:26:45](https://github.com/lzhs1995/academic-llm-wiki/commit/9cd70c99f152b0c6147514bccfe22908988cc458) |
+| [RUC-thesisdown](https://github.com/lzhs1995/RUC-thesisdown) | 規劃中的 bookdown 範本，目前只發布了狀態頁。 [狀態](https://github.com/lzhs1995/RUC-thesisdown/blob/57a5044b67afbd7beacd10046369e50d559bc7dc/README.md#L5-L11) | 0 | 未標示 | [2026-12-05 20:51:11](https://github.com/lzhs1995/RUC-thesisdown/commit/57a5044b67afbd7beacd10046369e50d559bc7dc) |
+| [multi-agent-collaboration](https://github.com/lzhs1995/multi-agent-collaboration) | 協調多個 agent 的任務分工與交接。 [原始碼](https://github.com/lzhs1995/multi-agent-collaboration/blob/992b4482785d07379706237338619053c01349d7/scripts/collaboration_profile.py#L40-L48) | 0 | MIT | [2026-12-08 12:59:46](https://github.com/lzhs1995/multi-agent-collaboration/commit/992b4482785d07379706237338619053c01349d7) |
 
 [MIT授權](LICENSE) · © 2026 lzhs1995
