@@ -18,6 +18,14 @@ Use the `wordrev` CLI for document production. First identify the scenario; do n
 
 Use separate sequential jobs when both are needed: finish and approve content revisions first, then format the accepted document.
 
+When a manuscript's accepted abstract, keywords or bibliography has specialized
+formatting, use the optional [source-bound paragraph roles](references/manuscript-source-roles.md)
+contract. It checks the exact content source and each selected paragraph's
+formatting; the shared body, table, caption and object checks still apply.
+Use its role-only apply entry for an already accepted minimal layout repair.
+Source-bound selected text remains immutable; real Zotero Refresh changes need
+a separately reviewed binding before final native Word/PDF acceptance.
+
 For whole-thesis integration, read [全文统稿指南](references/full-thesis-formatting.md) and
 [规则来源矩阵](references/ruc-rule-sources.json). Distinguish the supplied institution snapshot,
 project requirements and engineering choices. A new page does not by itself require a new section;
@@ -73,7 +81,7 @@ OfficeCLI version policy is separate from Word PDF export.
 When Word shows Zotero controls but the controls do nothing, read [macos-tcc-zotero-word.md](references/macos-tcc-zotero-word.md). Full Disk Access and Automation (Apple Events) are separate permissions. Test the native Zotero route on a safe copy and preserve field-count evidence. If a targeted `tccutil reset AppleEvents` fails, use only backed-up per-user TCC recovery as a last resort; never delete TCC data automatically and never claim that a Terminal `-1743` probe alone diagnoses Zotero.
 
 - In `manuscript_revision`, treat the source DOCX as the only format master. In `thesis_format`, the selected versioned institution profile is the format authority while the source remains the content authority.
-- Serialize native Word automation, Zotero-to-Word citation transactions, and same-file OfficeCLI writes. Independent API reads and unrelated NLM/offline work are not globally serialized by this rule; follow the operation-specific validation in references/operation-concurrency.md. Microsoft Word automation is protected by a cross-process lock; a lock timeout is a hard failure with owner/path/wait diagnostics, never permission to start a concurrent writer.
+- Serialize native operations sharing the same Word application or Zotero word-processor integration, and serialize writes to the same document. Use the registered resource ticket and the shared native OS lock for the bounded native transaction. A lock timeout remains a failure with owner/path/wait diagnostics; it never authorizes a concurrent native writer. Frozen-file review and preparation with separate outputs can proceed while another task owns the desktop resource. Zotero Web API/library operations are a separate resource scope; they do not grant concurrent Word integration or permission to change a citation set while its native refresh is in progress. Independent API reads and unrelated NLM/offline work are not globally serialized by this rule; follow the operation-specific validation in references/operation-concurrency.md.
 - Word helper scripts must address the owned document explicitly and must not bring Word to the foreground with application-level `activate`. A timeout is recorded as return code 124 and terminates the launched process group before the phase fails.
 - Run read-only QA in parallel only after the DOCX hashes are frozen.
 - Preserve Zotero fields as live `ADDIN ZOTERO_ITEM CSL_CITATION` fields; never type an author-year citation as a substitute. Do not use Computer Use, screenshots, or cliclick to operate Zotero or Word. OfficeCLI and zotero-mcp cannot mint ADDIN fields. Create a live bibliography only with Word+Zotero.dotm `ZoteroAddEditBibliography`, then `ZoteroRefresh`. `ZoteroRefresh` cannot create a bibliography from nothing. Accept fields only after a structure audit (`pass==true`), never by grepping `ZOTERO_BIBL`.

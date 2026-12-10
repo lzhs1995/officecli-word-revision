@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="600" viewBox="0 0 1120 600" role="img" aria-labelledby="title desc">
+  <title id="title">Word revision and the offline DOCX structural check</title>
+  <desc id="desc">The native wordrev workflow goes from init through audit, layout, build and verify. Audit renders through Word by default. Independently, a synthetic DOCX and its contract can be checked without Word. The checker returns exit code 2 on each of the four illustrated negative cases.</desc>
+  <style>
+    text { font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+    .code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+    .ink { fill: #172f34; }
+    .muted { fill: #405960; }
+    .paper { fill: #f8faf8; }
+    .mint { fill: #a9e9d7; }
+    .bold { font-weight: 700; }
+  </style>
+  <rect width="1120" height="600" fill="#f8faf8"/>
+  <rect x="492" width="628" height="600" fill="#133b40"/>
+  <rect x="0.75" y="0.75" width="1118.5" height="598.5" fill="none" stroke="#536f70" stroke-width="1.5"/>
+  <g transform="translate(48 37)" fill="none" stroke="#176c79" stroke-width="3" stroke-linejoin="round">
+    <path d="M1 0h19l9 9v24H1z M20 0v9h9 M7 16h15 M7 22h12"/>
+  </g>
+  <text x="89" y="62" class="ink bold" font-size="23">OfficeCLI Academic Word</text>
+  <text x="48" y="121" class="ink bold" font-size="41">Native revision</text>
+  <text x="49" y="157" class="muted code" font-size="24">wordrev</text>
+  <path d="M71 214v281" fill="none" stroke="#a3bdb7" stroke-width="3"/>
+  <g stroke="#176c79" stroke-width="3" fill="#f8faf8">
+    <circle cx="71" cy="214" r="8"/><circle cx="71" cy="285" r="8" fill="#176c79"/>
+    <circle cx="71" cy="355" r="8"/><circle cx="71" cy="425" r="8"/><circle cx="71" cy="495" r="8"/>
+  </g>
+  <g class="ink code bold" font-size="31">
+    <text x="105" y="224">init</text><text x="105" y="295">audit</text>
+    <text x="105" y="365">layout</text><text x="105" y="435">build</text><text x="105" y="505">verify</text>
+  </g>
+  <path d="M213 285h17" stroke="#176c79" stroke-width="2"/>
+  <text x="239" y="279" class="muted" font-size="18">Renders via Word</text>
+  <text x="239" y="302" class="muted" font-size="18">by default</text>
+  <text x="48" y="566" class="muted" font-size="19" lang="zh-CN">示意图 · 合成数据</text>
+  <text x="534" y="62" class="mint" font-size="23">First check without Word</text>
+  <text x="532" y="121" class="paper bold" font-size="41">Structural integrity</text>
+  <g class="code paper">
+    <text x="534" y="184" font-size="25">make_thesis_fixture.py</text>
+    <path d="M546 199v16h17" fill="none" stroke="#83bcb4" stroke-width="2"/>
+    <text x="575" y="222" font-size="20">synthetic-thesis.docx + contract.json</text>
+    <path d="M546 233v24m-6-6 6 6 6-6" fill="none" stroke="#83bcb4" stroke-width="2"/>
+    <text x="534" y="292" font-size="25">thesis_integrity.py</text>
+    <path d="M546 308v16h17" fill="none" stroke="#83bcb4" stroke-width="2"/>
+    <text x="575" y="331" font-size="20">check.json</text>
+  </g>
+  <path d="M534 367h542" stroke="#5e807f"/>
+  <text x="534" y="409" class="paper bold" font-size="25">Negative fixtures</text>
+  <g class="mint code" font-size="20">
+    <text x="534" y="455">missing-reference</text>
+    <text x="826" y="455">appendix-restart</text>
+    <text x="534" y="492">bibliography-order</text>
+    <text x="826" y="492">clipped-image</text>
+  </g>
+  <path d="M534 524h542" stroke="#5e807f"/>
+  <text x="534" y="568" class="paper" font-size="22">Checker on each failing fixture</text>
+  <text x="1076" y="568" class="mint bold code" text-anchor="end" font-size="23">exit code 2</text>
+</svg>
