@@ -34,21 +34,33 @@
 
 ## 功能
 
-![終端依序顯示有效文件通過、交互參照失效，以及附錄頁碼意外重新起算](assets/features.png)
+![macOS 多視窗全景：Terminal 離線五案例結構檢查、Microsoft Word 多節版面與動態 OOXML 功能變數檢視，以及 Preview 原生匯出 PDF 逐頁核驗](assets/features.png)
 
-*圖 1. 裁自五個合成 DOCX 案例的原始終端錄影。三個畫面皆為離線結構檢查。*
+*圖 1. macOS Retina（`@2x`，純合成 DOCX 夾具）多視窗全景：Terminal 離線五案例結構檢查、Microsoft Word 多節版面與動態 OOXML 功能變數檢視，以及 Preview 原生匯出 PDF 逐頁核驗。*
 
-### 1. 驗證結構正確的合成文件
+### 1. 離線驗證結構正確的合成文件
 
-將產生的 DOCX 與配套契約交給檢查程式。第一個畫面顯示 `status=PASS rc=0`，錯誤數為零。報告涵蓋契約列出的結構規則。
+無須開啟 Word，將產生的 DOCX 與配套契約交給 `thesis_integrity.py`。正例輸出 `status=PASS`（`rc=0`）、零錯誤，並統計 `TOC`、`REF`、`SEQ`、`PAGE`、`ZOTERO_ITEM` 與 `ZOTERO_BIBL` 功能變數數量。
 
-### 2. 找出失效的交互參照
+### 2. 攔截失效參照與被裁切的圖片
 
-第二個畫面同時指出參照目標遺失或為空，以及標號 `figure11` 未被引用。依報告中的目標與標號識別碼，即可回到文件找出中斷的參照。
+負例夾具穩定傳回結束碼 `2`，供自動化腳本在匯出前停機：`missing-reference` 同時指出 `REFERENCE_TARGET_MISSING_OR_EMPTY` 與未被參照的標號 `figure11`；`clipped-image` 在固定行高裁切內嵌圖片時回報 `IMAGE_EXACT_LINE_HEIGHT`。
 
-### 3. 找出意外重新起算的頁碼
+### 3. 核查多節論文版面與連續頁碼
 
-第三個畫面中，附錄案例觸發 `PAGE_NUMBER_RESTART`。檢查程式傳回結束碼 2，建置腳本可據此在匯出前停止。下方「首次檢查」提供重現此案例的指令。
+涵蓋羅馬數字 `I–V` 前置頁（中英文摘要、主目錄、圖目錄、表目錄）、Word 標題導覽窗格，以及正文延續至附錄的阿拉伯頁碼；若附錄頁碼意外重新起算為 `1`，即觸發 `PAGE_NUMBER_RESTART`（`rc=2`，重現指令見下方「首次檢查」）。
+
+### 4. 保護 Word 與 Zotero 動態功能變數
+
+保留動態 `TOC` 目錄、雙向綁定的 `REF` 交互參照、`ADDIN ZOTERO_ITEM CSL_CITATION` 引文資料、依章節重編的 `SEQ` 圖表題注與結構化 `3×2` 表格，避免將動態功能變數壓平為靜態文字。
+
+### 5. 原生 Word 匯出 PDF 與每頁重編註腳核驗
+
+透過 Microsoft Word 匯出轉譯後的 PDF 供版面品管，結合頁面縮圖核對分頁流向，以及每頁重新自 `1` 起算的頁底註腳（第 1、2 頁均各自重編顯示註腳 `1`）。
+
+### 6. 檢驗 `ADDIN ZOTERO_BIBL` 書目排序與段落
+
+核對書目動態功能變數邊界、條目段落數與語種排序規則（如英文書目在前、中文書目在後），針對錯序或併段問題傳回 `BIBLIOGRAPHY_VISIBLE_ORDER_OR_CONTENT` 與 `BIBLIOGRAPHY_ENTRY_PARAGRAPHS`（`rc=2`）。
 
 ## 架構
 

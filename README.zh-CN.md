@@ -34,21 +34,33 @@
 
 ## 功能
 
-![终端依次显示有效文档通过、交叉引用失效，以及附录页码意外重启](assets/features.png)
+![macOS 多窗口全景：Terminal 离线五案例结构检查、Microsoft Word 多节版式与活动 OOXML 域代码视图，以及 Preview 原生导出 PDF 逐页核验](assets/features.png)
 
-*图 1. 裁自五个合成 DOCX 案例的原始终端录制。三个面板均展示离线结构检查。*
+*图 1. macOS Retina（`@2x`，纯合成 DOCX 夹具）多窗口全景：Terminal 离线五案例结构检查、Microsoft Word 多节版式与活动 OOXML 域代码视图，以及 Preview 原生导出 PDF 逐页核验。*
 
-### 1. 验证结构正确的合成文档
+### 1. 离线验证结构正确的合成文档
 
-把生成的 DOCX 和与其配套的契约交给检查器。第一个画面显示 `status=PASS rc=0`，错误数为零。报告覆盖该契约列出的结构规则。
+无需启动 Word，把生成的 DOCX 与配套契约交给 `thesis_integrity.py`。正例输出 `status=PASS`（`rc=0`）、零错误，并统计 `TOC`、`REF`、`SEQ`、`PAGE`、`ZOTERO_ITEM` 与 `ZOTERO_BIBL` 域数量。
 
-### 2. 定位失效的交叉引用
+### 2. 拦截断链引用与裁切图片
 
-第二个画面同时报告引用目标缺失或为空，以及题注 `figure11` 未被引用。可根据报告里的目标和题注标识，在文档中定位断开的引用。
+反例夹具稳定返回退出码 `2`，便于脚本在交付前熔断：`missing-reference` 同时报告 `REFERENCE_TARGET_MISSING_OR_EMPTY` 与未被引用的题注 `figure11`；`clipped-image` 在固定行距裁切内联图片时报告 `IMAGE_EXACT_LINE_HEIGHT`。
 
-### 3. 发现意外重启的页码
+### 3. 核查多节论文版式与连续页码
 
-第三个画面中，附录案例触发 `PAGE_NUMBER_RESTART`。检查器返回退出码 2，构建脚本可据此在导出前停止。下方“首检”给出了复现该案例的命令。
+覆盖罗马数字 `I–V` 前置页（中英文摘要、主目录、图目录、表目录）、Word 标题导航窗格，以及正文至附录连续阿拉伯页码；当附录页码意外重编为 `1` 时，触发 `PAGE_NUMBER_RESTART`（`rc=2`，复现命令见下方“首检”）。
+
+### 4. 保护 Word 与 Zotero 活动域代码
+
+保留动态 `TOC` 目录域、双向绑定的 `REF` 交叉引用、`ADDIN ZOTERO_ITEM CSL_CITATION` 引文载荷、按章重编的 `SEQ` 图表题注以及结构化 `3×2` 表格，避免把活动域压平为死文本。
+
+### 5. 原生 Word 导出 PDF 与每页重编脚注核验
+
+经 Microsoft Word 导出渲染版 PDF 供版面 QA，结合缩略图轨核对分页流向，以及每页重新从 `1` 编号的页底脚注（第 1、2 页均独立显示脚注 `1`）。
+
+### 6. 校验 `ADDIN ZOTERO_BIBL` 参考文献顺序与段落
+
+核对参考文献活动域边界、条目段落数及语种排序规则（如英文条目在前、中文条目在后），对错序或合段问题返回 `BIBLIOGRAPHY_VISIBLE_ORDER_OR_CONTENT` 与 `BIBLIOGRAPHY_ENTRY_PARAGRAPHS`（`rc=2`）。
 
 ## 架构
 

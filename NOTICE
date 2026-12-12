@@ -1,8 +1,9 @@
 OfficeCLI Academic Word
 
-Figure 1 uses crops from the project's original terminal capture,
-officecli-5cases.cast, recorded with synthetic DOCX fixtures. The
-OfficeCLI and Word workflow diagrams were drawn for this documentation.
+Figure 1 composes real macOS window captures (Microsoft Word, Terminal,
+and Preview) generated entirely from synthetic DOCX fixtures produced by
+make_thesis_fixture.py. The OfficeCLI and Word workflow diagrams were
+drawn for this documentation.
 
 This software calls the separately installed OfficeCLI executable.
 Upstream Word handler attribution: Copyright 2026 OfficeCLI

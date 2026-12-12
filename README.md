@@ -32,21 +32,33 @@ Read-only structural checks on synthetic academic DOCX files, including four neg
 
 ## Features
 
-![Terminal output for a valid document, an unresolved cross-reference and an unexpected page-number restart](assets/features.png)
+![Panoramic macOS overview of offline thesis_integrity.py five-case checks in Terminal, multi-section layout and live OOXML field codes in Microsoft Word, and native PDF page QA in Preview](assets/features.png)
 
-*Figure 1. Crops from the original terminal recording of five synthetic DOCX cases. These three panels show the offline structural checker.*
+*Figure 1. Panoramic overview on macOS Retina (`@2x`, synthetic DOCX fixtures only): offline `thesis_integrity.py` checks across five cases in Terminal, multi-section thesis layout and live OOXML field codes in Microsoft Word, and native PDF page QA in Preview.*
 
 ### 1. Check a valid fixture
 
-Run the checker on the generated DOCX with its matching contract. The first panel shows `status=PASS rc=0` and zero errors. The report covers the structural rules declared in that contract.
+Run `thesis_integrity.py` on a generated DOCX and its matching contract without opening Word. The valid fixture reports `status=PASS` (`rc=0`), zero errors, and observed field counts across `TOC`, `REF`, `SEQ`, `PAGE`, `ZOTERO_ITEM`, and `ZOTERO_BIBL`.
 
-### 2. Find broken references
+### 2. Catch broken references and clipped figures
 
-In the second panel, the checker reports both an empty or missing reference target and an unreferenced caption, `figure11`. Use the target and caption identifiers in the report to locate the broken link in the document.
+Negative fixtures fail deterministically with exit code `2` so automation halts before delivery: `missing-reference` reports `REFERENCE_TARGET_MISSING_OR_EMPTY` plus unreferenced caption `figure11`, and `clipped-image` flags `IMAGE_EXACT_LINE_HEIGHT` when exact line spacing clips an inline figure.
 
-### 3. Detect a page-number restart
+### 3. Audit multi-section layout and page numbering
 
-The third panel shows `PAGE_NUMBER_RESTART` in the appendix fixture. The checker returns exit code 2, so a build script can stop before export. The [first check](#first-check-no-word-required) includes the command to reproduce the case.
+Inspect Roman `I–V` front matter (`中文摘要`, `Abstract`, main/figure/table TOCs), heading navigation, and continuous Arabic body-to-appendix numbering. When an appendix accidentally restarts at page `1`, the [first check](#first-check-no-word-required) catches `PAGE_NUMBER_RESTART` (`rc=2`).
+
+### 4. Preserve live Word and Zotero field codes
+
+Keep dynamic `TOC`, bound `REF` cross-references, `ADDIN ZOTERO_ITEM CSL_CITATION` payloads, chapter-scoped `SEQ` figure/table captions, and structured three-line tables intact instead of flattening fields into static text.
+
+### 5. Verify native Word PDF export and per-page footnotes
+
+Export through Microsoft Word for rendered page QA, verifying page-thumbnail flow and per-page footnote restarts (`w:numRestart="eachPage"` restarting at `1` on pages `1` and `2`).
+
+### 6. Validate `ADDIN ZOTERO_BIBL` bibliography ordering
+
+Verify live bibliography field boundaries, entry paragraph counts, and language-grouped ordering (such as English entries before Chinese entries), catching `BIBLIOGRAPHY_VISIBLE_ORDER_OR_CONTENT` and `BIBLIOGRAPHY_ENTRY_PARAGRAPHS` with exit code `2`.
 
 ## Architecture
 
