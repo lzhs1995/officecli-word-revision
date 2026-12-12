@@ -13,7 +13,7 @@
 
 English · [简体中文](README.zh-CN.md) · [繁體中文](README.zh-TW.md)
 
-[Watch the demo](#demo) · [Get started](#start) · [Limits](#boundaries) · [Check it](#check)
+[Watch the demo](#demo) · [Get started](#start) · [Limits](#boundaries) · [Changelog](#changelog) · [Citation](#citation) · [Star History](#star-history) · [Check it](#check)
 
 <img src="assets/hero.svg" alt="Diagram: with Word available, wordrev runs init, audit (rendered through Word by default), layout, build and verify; without Word, make_thesis_fixture.py writes synthetic-thesis.docx and contract.json, thesis_integrity.py writes check.json, and the checker exits with code 2 on a failing fixture" width="960">
 
@@ -201,6 +201,17 @@ OK (skipped=1)
 
 Read [SECURITY.md](SECURITY.md) for safe reporting. Publish generic code, rules and synthetic fixtures only. Keep real manuscripts, datasets, private adapters, credentials and execution logs out of public changes. Code is MIT licensed; external software and fonts keep their own licenses. This is not an official product of Microsoft, OfficeCLI, Zotero or Renmin University of China.
 
+## Changelog
+
+| Version | Changes | Release Date |
+| --- | --- | --- |
+| [0.1.0.dev5](https://github.com/lzhs1995/officecli-word-revision/releases/tag/v0.1.0.dev5) | Source-bound manuscript roles compare complete run properties and qualified attributes, with conservative bibliography and formatting checks. | 2026-10-24 |
+| [0.1.0.dev4](https://github.com/lzhs1995/officecli-word-revision/releases/tag/v0.1.0.dev4) (pre-release) | Adds source-bound abstract, keyword and bibliography formatting with role-sidecar validation. | 2026-10-24 |
+| [0.1.0.dev3](https://github.com/lzhs1995/officecli-word-revision/releases/tag/v0.1.0.dev3) (pre-release) | Preserves the RUC profile and native Word formatting while adding Word verification and bounded cross-tool guidance. | 2026-09-27 |
+| [0.1.0-dev.1](https://github.com/lzhs1995/officecli-word-revision/releases/tag/v0.1.0-dev.1) (pre-release) | First public OfficeCLI Academic Word development preview with synthetic tests and packaging. | 2026-09-10 |
+
+Full history: [CHANGELOG.md](CHANGELOG.md) and [Releases](https://github.com/lzhs1995/officecli-word-revision/releases).
+
 ## Related projects
 
 ![Figure 3. The revision pipeline calls OfficeCLI for document operations. The other repositories support separate research tasks.](assets/related-projects.png)
@@ -225,5 +236,31 @@ This documentation uses no code from OfficeCLI. [Pipeline call site](https://git
 | [academic-llm-wiki](https://github.com/lzhs1995/academic-llm-wiki) | Maintains research notes and checks quotations and links. [Source](https://github.com/lzhs1995/academic-llm-wiki/blob/9cd70c99f152b0c6147514bccfe22908988cc458/tools/wiki-lint.py#L138-L143) | 0 | MIT | [2026-12-05 21:26:45](https://github.com/lzhs1995/academic-llm-wiki/commit/9cd70c99f152b0c6147514bccfe22908988cc458) |
 | [RUC-thesisdown](https://github.com/lzhs1995/RUC-thesisdown) | Planned bookdown template. Only a status page is published. [Status](https://github.com/lzhs1995/RUC-thesisdown/blob/57a5044b67afbd7beacd10046369e50d559bc7dc/README.md#L5-L11) | 0 | Unspecified | [2026-12-05 20:51:11](https://github.com/lzhs1995/RUC-thesisdown/commit/57a5044b67afbd7beacd10046369e50d559bc7dc) |
 | [multi-agent-collaboration](https://github.com/lzhs1995/multi-agent-collaboration) | Coordinates agent handoffs and task ownership. [Source](https://github.com/lzhs1995/multi-agent-collaboration/blob/992b4482785d07379706237338619053c01349d7/scripts/collaboration_profile.py#L40-L48) | 0 | MIT | [2026-12-08 12:59:46](https://github.com/lzhs1995/multi-agent-collaboration/commit/992b4482785d07379706237338619053c01349d7) |
+
+## Citation
+
+If OfficeCLI Academic Word contributes to published work, please cite it:
+
+```text
+Lu, R. (2026). OfficeCLI Academic Word (Version 0.1.0.dev5) [Computer software]. https://github.com/lzhs1995/officecli-word-revision
+```
+
+```bibtex
+@software{Lu_OfficeCLI_Academic_Word_2026,
+author = {Lu, Ruipeng},
+license = {MIT},
+month = oct,
+title = {{OfficeCLI Academic Word}},
+url = {https://github.com/lzhs1995/officecli-word-revision},
+version = {0.1.0.dev5},
+year = {2026}
+}
+```
+
+GitHub's "Cite this repository" button in the sidebar produces the same APA and BibTeX entries from [CITATION.cff](CITATION.cff).
+
+## Star History
+
+[![Star History Chart](https://api.star-history.com/svg?repos=lzhs1995/officecli-word-revision&type=Date)](https://star-history.com/#lzhs1995/officecli-word-revision&Date)
 
 [MIT License](LICENSE) · © 2026 lzhs1995
