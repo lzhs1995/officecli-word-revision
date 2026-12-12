@@ -1,0 +1,15 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+type: software
+title: "OfficeCLI Academic Word"
+abstract: "`officecli-word-revision` provides the `wordrev` command and an agent-readable skill. Keep the source immutable, build a separate candidate, preserve live citation fields, and report exactly what was checked. This is a **development preview**, currently `0.1.0.dev5`; it is not a universal, configuration-free DOCX comparison service."
+authors:
+  - family-names: Lu
+    given-names: Ruipeng
+    alias: "盧瑞鵬"
+    affiliation: "Renmin University of China"
+repository-code: "https://github.com/lzhs1995/officecli-word-revision"
+url: "https://github.com/lzhs1995/officecli-word-revision"
+license: MIT
+version: 0.1.0.dev5
+date-released: 2026-10-24

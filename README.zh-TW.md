@@ -13,7 +13,7 @@
 
 [English](README.md) · [简体中文](README.zh-CN.md) · 繁體中文
 
-[觀看示範](#demo) · [開始使用](#start) · [限制](#boundaries) · [自我檢查](#check)
+[觀看示範](#demo) · [開始使用](#start) · [限制](#boundaries) · [更新紀錄](#更新紀錄) · [引用](#引用) · [Star 歷史](#star-歷史) · [自我檢查](#check)
 
 <img src="assets/hero.svg" alt="示意圖：有 Word 時，wordrev 依序執行 init、audit（預設經 Word 渲染）、layout、build、verify；沒有 Word 時，make_thesis_fixture.py 產生 synthetic-thesis.docx 與 contract.json，thesis_integrity.py 寫出 check.json，檢查器遇到失敗的反例夾具以退出碼 2 結束" width="960">
 
@@ -196,6 +196,17 @@ OK (skipped=1)
 
 安全通報方式見[SECURITY.md](SECURITY.md)。公開內容限通用程式、規則與合成範例。真實論文、資料集、私人適配器、憑證與執行日誌不應進入公開變更。程式採MIT授權；外部軟體與字型沿各自授權。本專案不是Microsoft、OfficeCLI、Zotero或中國人民大學的官方產品。
 
+## 更新紀錄
+
+| 版本 | 改動 | 發布日期 |
+| --- | --- | --- |
+| [0.1.0.dev5](https://github.com/lzhs1995/officecli-word-revision/releases/tag/v0.1.0.dev5) | 源綁定稿件角色會比較完整執行屬性和限定屬性，並採用保守的參考文獻與格式檢查。 | 2026-10-24 |
+| [0.1.0.dev4](https://github.com/lzhs1995/officecli-word-revision/releases/tag/v0.1.0.dev4)（預發布） | 支援源綁定的摘要、關鍵字和參考文獻格式，並加入角色側車驗證。 | 2026-10-24 |
+| [0.1.0.dev3](https://github.com/lzhs1995/officecli-word-revision/releases/tag/v0.1.0.dev3)（預發布） | 保留 RUC 設定和原生 Word 格式，同時整合 Word 驗證與有限跨工具指引。 | 2026-09-27 |
+| [0.1.0-dev.1](https://github.com/lzhs1995/officecli-word-revision/releases/tag/v0.1.0-dev.1)（預發布） | 首個公開 OfficeCLI Academic Word 開發預覽，包含合成測試與打包。 | 2026-09-10 |
+
+完整紀錄見 [CHANGELOG.md](CHANGELOG.md) 與 [Releases](https://github.com/lzhs1995/officecli-word-revision/releases)。
+
 ## 相關專案
 
 ![圖 3. 修訂流程呼叫 OfficeCLI 處理文件，其他儲存庫各自負責不同的研究任務。](assets/related-projects.png)
@@ -220,5 +231,31 @@ OK (skipped=1)
 | [academic-llm-wiki](https://github.com/lzhs1995/academic-llm-wiki) | 維護研究筆記，查核引文與連結。 [原始碼](https://github.com/lzhs1995/academic-llm-wiki/blob/9cd70c99f152b0c6147514bccfe22908988cc458/tools/wiki-lint.py#L138-L143) | 0 | MIT | [2026-12-05 21:26:45](https://github.com/lzhs1995/academic-llm-wiki/commit/9cd70c99f152b0c6147514bccfe22908988cc458) |
 | [RUC-thesisdown](https://github.com/lzhs1995/RUC-thesisdown) | 規劃中的 bookdown 範本，目前只發布了狀態頁。 [狀態](https://github.com/lzhs1995/RUC-thesisdown/blob/57a5044b67afbd7beacd10046369e50d559bc7dc/README.md#L5-L11) | 0 | 未標示 | [2026-12-05 20:51:11](https://github.com/lzhs1995/RUC-thesisdown/commit/57a5044b67afbd7beacd10046369e50d559bc7dc) |
 | [multi-agent-collaboration](https://github.com/lzhs1995/multi-agent-collaboration) | 協調多個 agent 的任務分工與交接。 [原始碼](https://github.com/lzhs1995/multi-agent-collaboration/blob/992b4482785d07379706237338619053c01349d7/scripts/collaboration_profile.py#L40-L48) | 0 | MIT | [2026-12-08 12:59:46](https://github.com/lzhs1995/multi-agent-collaboration/commit/992b4482785d07379706237338619053c01349d7) |
+
+## 引用
+
+如果 OfficeCLI Academic Word 對已發表的研究有幫助，請引用：
+
+```text
+Lu, R. (2026). OfficeCLI Academic Word (Version 0.1.0.dev5) [Computer software]. https://github.com/lzhs1995/officecli-word-revision
+```
+
+```bibtex
+@software{Lu_OfficeCLI_Academic_Word_2026,
+author = {Lu, Ruipeng},
+license = {MIT},
+month = oct,
+title = {{OfficeCLI Academic Word}},
+url = {https://github.com/lzhs1995/officecli-word-revision},
+version = {0.1.0.dev5},
+year = {2026}
+}
+```
+
+GitHub 儲存庫側欄的「Cite this repository」按鈕會根據 [CITATION.cff](CITATION.cff) 給出相同的 APA 與 BibTeX 條目。
+
+## Star 歷史
+
+[![Star History Chart](https://api.star-history.com/svg?repos=lzhs1995/officecli-word-revision&type=Date)](https://star-history.com/#lzhs1995/officecli-word-revision&Date)
 
 [MIT授權](LICENSE) · © 2026 lzhs1995
