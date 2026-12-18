@@ -21,6 +21,7 @@ import hashlib
 import json
 import os
 import re
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -234,27 +235,49 @@ def verify_exported_pdf(pdf_path: Path) -> dict:
     if len(raw) < 100 or not raw.startswith(b"%PDF"):
         return {"pass": False, "reason": "PDF_HEADER_OR_SIZE_INVALID", "bytes": len(raw), "pages": 0, "text_chars": 0}
 
-    pinfo = subprocess.run(["pdfinfo", str(pdf_path)], capture_output=True, text=True)
-    if pinfo.returncode != 0:
-        return {"pass": False, "reason": f"PDFINFO_FAILED_RC_{pinfo.returncode}", "bytes": len(raw),
-                "pdfinfo_rc": pinfo.returncode, "stderr": pinfo.stderr.strip()}
-    m_pages = re.search(r"^Pages:\s+([0-9]+)", pinfo.stdout, re.MULTILINE)
-    pages = int(m_pages.group(1)) if m_pages else 0
-    if pages < 1:
-        return {"pass": False, "reason": "PDF_ZERO_PAGES", "bytes": len(raw), "pdfinfo_rc": pinfo.returncode, "pages": pages}
+    if shutil.which("pdfinfo") and shutil.which("pdftotext"):
+        pinfo = subprocess.run(["pdfinfo", str(pdf_path)], capture_output=True, text=True)
+        if pinfo.returncode != 0:
+            return {"pass": False, "reason": f"PDFINFO_FAILED_RC_{pinfo.returncode}", "bytes": len(raw),
+                    "pdfinfo_rc": pinfo.returncode, "stderr": pinfo.stderr.strip()}
+        m_pages = re.search(r"^Pages:\s+([0-9]+)", pinfo.stdout, re.MULTILINE)
+        pages = int(m_pages.group(1)) if m_pages else 0
+        if pages < 1:
+            return {"pass": False, "reason": "PDF_ZERO_PAGES", "bytes": len(raw), "pdfinfo_rc": pinfo.returncode, "pages": pages}
 
-    ptxt = subprocess.run(["pdftotext", str(pdf_path), "-"], capture_output=True, text=True)
-    stripped = re.sub(r"\s+", "", ptxt.stdout)
-    if ptxt.returncode != 0 or len(stripped) == 0:
-        return {"pass": False, "reason": "PDFTOTEXT_EMPTY_OR_FAILED", "bytes": len(raw),
-                "pdfinfo_rc": pinfo.returncode, "pages": pages, "text_rc": ptxt.returncode, "text_chars": len(stripped)}
+        ptxt = subprocess.run(["pdftotext", str(pdf_path), "-"], capture_output=True, text=True)
+        stripped = re.sub(r"\s+", "", ptxt.stdout)
+        if ptxt.returncode != 0 or len(stripped) == 0:
+            return {"pass": False, "reason": "PDFTOTEXT_EMPTY_OR_FAILED", "bytes": len(raw),
+                    "pdfinfo_rc": pinfo.returncode, "pages": pages, "text_rc": ptxt.returncode, "text_chars": len(stripped)}
+        backend = "poppler"
+    else:
+        try:
+            import pdfplumber
+        except ImportError:
+            return {"pass": False, "reason": "PDFINFO_FAILED_NO_BACKEND", "bytes": len(raw), "pages": 0, "text_chars": 0}
+        try:
+            with pdfplumber.open(pdf_path) as pdf:
+                pages = len(pdf.pages)
+                if pages < 1:
+                    return {"pass": False, "reason": "PDF_ZERO_PAGES", "bytes": len(raw), "pages": pages}
+                extracted = "".join((page.extract_text() or "") for page in pdf.pages)
+        except Exception as exc:
+            return {"pass": False, "reason": f"PDFINFO_FAILED_PDFPLUMBER:{type(exc).__name__}", "bytes": len(raw),
+                    "stderr": str(exc)}
+        stripped = re.sub(r"\s+", "", extracted)
+        if len(stripped) == 0:
+            return {"pass": False, "reason": "PDFTOTEXT_EMPTY_OR_FAILED", "bytes": len(raw),
+                    "pages": pages, "text_chars": 0}
+        backend = "pdfplumber"
 
     return {
         "pass": True,
         "reason": "OK",
+        "backend": backend,
         "bytes": len(raw),
         "pdf_sha256": sha256_bytes(raw),
-        "pdfinfo_rc": pinfo.returncode,
+        "pdfinfo_rc": 0,
         "pages": pages,
         "text_chars": len(stripped),
         "stripped_text_sha256": sha256_bytes(stripped.encode("utf-8")),
