@@ -56,6 +56,16 @@ On the subsequent R7 safe copy, the script-driven Word route removed the two sta
 
 For the RUC doctoral profile, every table paragraph must have `firstLine=0` and `hanging=0`. Han or mixed text is left-aligned; content consisting only of Latin letters, digits, formulas, dates, or intervals is right-aligned, including headers. This explicit project rule supersedes historical opposite-direction reports.
 
+## Distinguishing transient macOS EPERM and symlinked Documents paths from persistent TCC denial
+
+Folder permissions (`System Settings -> Privacy & Security -> Files and Folders -> Documents Folder` and `Full Disk Access`) apply to the root GUI host application in the process chain (for example, `cmux.app` or `Terminal.app` hosting the CLI session) and cover every symlink target resolving inside `~/Documents`.
+
+Before reporting a folder-permission (`TCC`) block to the user:
+
+1. **Resolve symlinks first**: run `ls -ld` / `realpath` on failing paths (such as `~/.local/state/...` symlinks pointing into `~/Documents/...`) so a single transient error in one protected directory is not misdiagnosed as multi-subsystem permission loss.
+2. **Check same-session read history and perform spaced read-only retries**: if the same host process chain already opened files under `~/Documents` earlier in the session, a single `Operation not permitted` (`EPERM`) is typically transient file contention (for example, background APFS transparent compression, Spotlight/FSEvents indexing, or atomic replacement), not an unchecked System Settings toggle. Perform 1–2 spaced read-only retries (`1–3 s` apart) on the sanctioned path without routing through another host application or touching TCC databases.
+3. **Report only persistent denials**: continue normal execution when the retry succeeds. Report a macOS folder-permission block—naming the exact root host application—only when the host application has never opened the protected folder or 3 spaced read-only checks consistently return `EPERM`.
+
 ## Acceptance after recovery
 
 On a safe copy, run Zotero Refresh and Add/Edit Bibliography, save, reopen, count live fields, export through Microsoft Word, and rerun content/NLM and RUC visual gates. Do not mark the thesis complete until post-insertion gates pass.

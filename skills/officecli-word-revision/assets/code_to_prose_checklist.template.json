@@ -1,0 +1,41 @@
+{
+  "schema": "code-to-prose-checklist/v1",
+  "manuscript_id": "replace_with_manuscript_slug",
+  "verified_against_code_sha256": {
+    "01_sample_and_variables_script": "replace_with_64hex_sha256"
+  },
+  "checks": [
+    {
+      "id": "age_cutoff_alignment",
+      "dimension": "样本年龄上下限与未截断说明",
+      "code_locator": "01_build_dataset.R:L18-L25",
+      "code_truth": "未设45岁硬下限（保留低龄观测并在正文如实披露）",
+      "required_phrases_any": ["未另设", "低龄"],
+      "forbidden_phrases": ["仅保留45岁及以上", "剔除45岁以下全部样本"]
+    },
+    {
+      "id": "child_slot_and_selection_order",
+      "dimension": "多子女槽位上限与单子女筛选优先级",
+      "code_locator": "01_build_dataset.R:L94-L119",
+      "code_truth": "2014-2018设1-5槽、2020-2023设1-10槽；依次按接触机会降序、情感亲近度降序、槽号升序选一名且允许跨期换人",
+      "required_phrases_any": ["接触机会", "10"],
+      "forbidden_phrases": ["最多5名子女", "情感最亲密优先"]
+    },
+    {
+      "id": "currency_bracket_and_cpi",
+      "dimension": "金额分档合并、开放顶档代表值与当年价/不变价双标",
+      "code_locator": "01_build_dataset.R:L140-L175",
+      "code_truth": "2020/2023原码10并入9档，顶档15000元为分析者指定代表值，正文双标当年价与CPI不变价",
+      "required_phrases_any": ["15,000", "不变价"],
+      "forbidden_phrases": []
+    },
+    {
+      "id": "direction_locked_variables",
+      "dimension": "量表正向编码锁定（防按均值猜方向二次反转）",
+      "code_locator": "01_build_dataset.R:L229-L231",
+      "code_truth": "sat_child底表已正编（高分代表更满意），未做二次反转",
+      "required_phrases_any": ["高分"],
+      "forbidden_phrases": ["对满意度进行反向计分"]
+    }
+  ]
+}
