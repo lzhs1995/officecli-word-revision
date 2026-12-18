@@ -32,6 +32,6 @@ version = {file = "skills/officecli-word-revision/VERSION"}
 
 [tool.setuptools.package-data]
 officecli_word_revision = [
-  "VERSION", "SKILL.md", "agents/*.yaml", "scripts/*.py",
+  "VERSION", "SKILL.md", "agents/*.yaml", "assets/*.json", "scripts/*.py",
   "references/*.md", "references/*.json", "references/profiles/*.json"
 ]

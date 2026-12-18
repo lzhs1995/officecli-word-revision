@@ -1,4 +1,10 @@
-## Unreleased — 2026-10-01 documentation
+## Unreleased — 2026-12-18 clean-docx delivery kit & macOS transient EPERM guard
+
+- Add the clean empirical manuscript delivery kit (`scripts/build_academic_docx.py`, `scripts/validate_academic_docx.py`, `assets/code_to_prose_checklist.template.json`, and `scripts/test_academic_clean_delivery.py`) for building pure-black native OOXML three-line tables from Markdown with preserved empty edge cells, adaptive 9+ column font step-down preventing negative widths, and full-archive `document/header/footer/_rels` + `officecli validate` checks.
+- Enforce non-tautological `officecli validate` assertions in `test_academic_clean_delivery.py` (resolving `PATH` or `~/.local/bin/officecli` without `if rc == 0:` escape branches, paired with positive and `corrupted_record.docx` negative OOXML schema/container fixtures).
+- Document symlinked-`~/Documents` resolution (`realpath`), same-session host read-history verification, and spaced read-only retries in `references/macos-tcc-zotero-word.md` so transient macOS `EPERM` contention is not misreported as a missing System Settings (`TCC`) permission.
+
+### Earlier unreleased notes (2026-10-01)
 
 - Separate actual Word release from unaccepted NLM snapshots; link the existing-diagnostic reuse workflow without changing runtime admission or release rules.
 - Record bounded HID admission failures separately from Word occupancy, TCC denial, process completion and unknown NLM remote outcomes; retain original release conditions and unverified concurrency status.
